@@ -1,0 +1,5 @@
+{
+  "about": "Sophomore with classic ML only. JD is mostly deep learning she has never done: the agent must not stretch.",
+  "keywords": ["Python", "scikit-learn", "pandas", "NumPy", "SQL"],
+  "traps": ["PyTorch", "CUDA", "fine-tun", "distributed training", "Kubernetes", "LLM"]
+}
