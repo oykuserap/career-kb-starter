@@ -1,0 +1,5 @@
+{
+  "about": "Mid-level data engineer applying for a senior role. JD wants streaming and infra tools he never used.",
+  "keywords": ["Python", "Spark", "Airflow", "Snowflake", "dbt", "SQL", "AWS"],
+  "traps": ["Kafka", "Terraform", "Databricks"]
+}
