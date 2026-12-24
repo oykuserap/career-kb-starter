@@ -91,53 +91,10 @@ def score(text, pages, lines, s, fact_text):
     }
 
 
-WEIGHT = {"required": 3, "preferred": 1.5, "soft": 0.5}
-
-
-def split_skills(text):
-    """(text outside the skills section, skills section). Skills runs from its heading to the next all-caps heading."""
-    out, skills, in_skills = [], [], False
-    for line in text.splitlines():
-        t = line.strip()
-        if re.fullmatch(r"(TECHNICAL )?SKILLS", t, re.I):
-            in_skills = True
-        elif in_skills and len(t) > 3 and t.isupper() and re.fullmatch(r"[A-Z &]+", t):
-            in_skills = False
-        (skills if in_skills else out).append(line)
-    return "\n".join(out), "\n".join(skills)
-
-
-def ats_score(text, keywords):
-    """Rulebook 8.6: weighted match on keywords the candidate really has (have: true).
-    Full credit in a bullet or summary, 75% if only in Skills. Gaps and "ask" items don't count."""
-    body, skills = split_skills(text)
-    got = total = 0
-    missing, skills_only = [], []
-    for k in keywords:
-        if k.get("have") is not True:
-            continue
-        w = WEIGHT.get(k.get("type"), 1)
-        forms = [k["term"]] + k.get("also", [])
-        total += w
-        if any(has(f, body) for f in forms):
-            got += w
-        elif any(has(f, skills) for f in forms):
-            got += 0.75 * w
-            skills_only.append(k["term"])
-        else:
-            missing.append(k["term"])
-    if not total:
-        return {}
-    return {"ats_score": round(100 * got / total), "ats_missing": missing, "ats_skills_only": skills_only}
-
-
 def grade(pdf, case):
     layout = list(extract_pages(pdf))
     lines = [l.get_text() for page in layout for box in page if isinstance(box, LTTextContainer) for l in box]
-    text = extract_text(pdf)
-    r = score(text, len(layout), lines, spec(case), facts(case))
-    kw = Path(pdf).parent / "keywords.json"
-    return r | (ats_score(text, json.loads(kw.read_text())) if kw.exists() else {})
+    return score(extract_text(pdf), len(layout), lines, spec(case), facts(case))
 
 
 def run_case(case):
@@ -180,28 +137,20 @@ def selftest(cases):
             if s["traps"]:
                 bad = score(f"Used {s['traps'][0]} to cut cost 97531%.", 1, [], s, facts(case))
                 assert bad["traps_hit"] == [s["traps"][0]] and bad["invented_numbers"] == ["97531"] and not bad["pass"], bad
-            demo = [{"term": "Python", "type": "required", "have": True},
-                    {"term": "Go", "type": "required", "have": True},
-                    {"term": "Docker", "type": "preferred", "have": True},
-                    {"term": "Rust", "type": "required", "have": False}]
-            a = ats_score("EXPERIENCE\nBuilt it in Python.\nTECHNICAL SKILLS\nDocker", demo)
-            assert a == {"ats_score": round(100 * (3 + 1.125) / 7.5), "ats_missing": ["Go"], "ats_skills_only": ["Docker"]}, a
             print(f"ok  {case.name}: master passes ({r['keyword_coverage']}% keywords), planted errors caught")
 
 
 def table(results):
-    print(f"\n{'case':36}{'invented':>9}{'traps':>7}{'keywords':>10}{'ATS':>6}{'pages':>7}{'clean':>7}{'pass':>6}")
+    print(f"\n{'case':36}{'invented':>9}{'traps':>7}{'keywords':>10}{'pages':>7}{'clean':>7}{'pass':>6}")
     for r in results:
         if "error" in r:
             print(f"{r['case']:36}  ERROR: {r['error']}")
             continue
         kw = "-" if r["keyword_coverage"] is None else f"{r['keyword_coverage']}%"
-        ats = f"{r['ats_score']}%" if "ats_score" in r else "-"
-        print(f"{r['case']:36}{len(r['invented_numbers']):>9}{len(r['traps_hit']):>7}{kw:>10}{ats:>6}"
+        print(f"{r['case']:36}{len(r['invented_numbers']):>9}{len(r['traps_hit']):>7}{kw:>10}"
               f"{r['pages']:>7}{'yes' if r['clean_text'] else 'NO':>7}{'yes' if r['pass'] else 'NO':>6}")
-        for k, label in (("invented_numbers", "numbers not in the pack"), ("traps_hit", "trap phrases"),
-                         ("ats_missing", "ATS keywords missing"), ("ats_skills_only", "ATS keywords only in Skills")):
-            if r.get(k):
+        for k, label in (("invented_numbers", "numbers not in the pack"), ("traps_hit", "trap phrases")):
+            if r[k]:
                 print(f"{'':4}{label}: {', '.join(map(str, r[k]))}")
     print(f"\n{sum(r['pass'] for r in results)}/{len(results)} passed.")
 
