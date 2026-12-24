@@ -51,7 +51,7 @@ If `profile.md` still has `[FILL]` placeholders, the pack hasn't been set up. Ru
 
 ## Common requests
 - **"Find jobs for me" / "search <companies>"**: follow `job-search-guide.md` and `preferences.md`. Check each posting's real page, level, location and sponsorship before listing it. Give a match score (0–100), why it fits, and gaps.
-- **"Tailor my resume for <job link>"**: follow rulebook sections 7 and 9. Save to `jobs/<company-role>/` as `Firstname_Lastname_Resume_<Company>_<Role>.tex/.pdf` plus `changes.md` (what changed, why, gaps). Then add a row to the Applied Jobs sheet (rules in `jobs/sheets.md`) and give the owner the link.
+- **"Tailor my resume for <job link>"** or **"ATS check"**: use the `ats-resume` skill (`.claude/skills/ats-resume/SKILL.md`), which follows rulebook sections 7 and 9 and adds pass/fail checks. Save to `jobs/<company-role>/` as `Firstname_Lastname_Resume_<Company>_<Role>.tex/.pdf` plus `changes.md` (what changed, why, gaps). Then add a row to the Applied Jobs sheet (rules in `jobs/sheets.md`) and give the owner the link.
 - **"Set up / change the daily job search"**: follow setup step 6.
 - **"Write a cover letter"**: rulebook section 6, only real achievements, 1 page.
 - **"Prep me for the interview"**: use the JD + pack: likely questions, STAR stories from the experience files, gaps to be ready for.
@@ -59,7 +59,7 @@ If `profile.md` still has `[FILL]` placeholders, the pack hasn't been set up. Ru
 
 ## Resume build
 - Build with `tectonic <file>.tex` (install: `brew install tectonic`). Keep `\usepackage[sfdefault,lf]{carlito}` and the `\ifdefined\pdfgentounicode` guards; without `lf`, digits can turn into garbage when an ATS extracts the text.
-- Always check: 1 page, PDF text extracts cleanly, no one-word second lines.
+- Always check: 1 page, PDF text extracts cleanly, no one-word second lines. Run `python3 resume/ats_check.py <pdf> --keywords <keywords.txt> --master resume/master.tex` (needs `brew install poppler`).
 
 ## How each file is organized
 Summary, timeline, what they built, tech, measurable facts (each with a source), skills/keywords, open questions, and an **"Owner answers"** section at the end. **Owner answers override anything above them in the same file.**

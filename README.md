@@ -7,6 +7,7 @@ A folder that turns Claude Code into your personal job-search assistant. You giv
 - **Google Drive and Google Sheets connected** in claude.ai (Settings → Connectors), so Claude can create your job sheets. Do this before setup.
 - **For the daily search (Mac only):** Google Chrome with the Claude in Chrome extension.
 - **Tectonic**, which builds the resume PDFs. On a Mac: `brew install tectonic`. If you skip it, Claude can still write the resume, but you'll have to turn it into a PDF yourself (for example by uploading the `.tex` file to Overleaf).
+- **Poppler**, for the ATS check (`resume/ats_check.py`): `brew install poppler`.
 
 ## Setup (about 20–30 minutes, one time)
 1. **Unzip** this folder anywhere, e.g. `Downloads/career-kb-starter`.
