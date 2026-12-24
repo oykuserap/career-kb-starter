@@ -406,6 +406,13 @@ Rule: a term goes in only if a fact file backs it. Rewording is allowed; inventi
 4. **Degree wording** and graduation requirement (education is the second most-filtered field).
 5. List accepted surface forms (plural, acronym, long form). Mark true gaps as "don't have" and unclear ones as "ask the candidate".
 6. Keep the JD's exact spelling: "Node.js", "REST APIs", "CI/CD", "PostgreSQL".
+7. **Save the list as `keywords.json` in the job folder** (the ATS score in 8.6 reads it):
+   ```json
+   [{"term": "PostgreSQL", "also": ["Postgres"], "type": "required", "have": true},
+    {"term": "Kafka", "type": "preferred", "have": false},
+    {"term": "Agile", "type": "soft", "have": "ask"}]
+   ```
+   `type` is required / preferred / soft. `have` is true only when a fact file backs it; false for real gaps; "ask" until the candidate answers.
 
 ### 8.4 Placement rules (checkable)
 1. If there's a headline, it holds the JD's exact job title. Never change a past employer's official title.
@@ -429,10 +436,10 @@ Rule: a term goes in only if a fact file backs it. Rewording is allowed; inventi
 - Tables for layout, columns, text boxes, header/footer content and icons stay banned (section 0).
 
 ### 8.6 Keyword coverage check
-- For each required and preferred keyword, check: in Skills? in a bullet? Mark MISSING / skills-only / covered.
+- Run the ATS score: `.venv/bin/python evals/run.py --audit`. It reads each job's `keywords.json` and scores the PDF: required ×3, preferred ×1.5, soft ×0.5; full credit in a bullet or summary, 75% if only in Skills. Gaps and "ask" items don't count. It also lists MISSING and skills-only keywords, and fails the resume on numbers not in the pack or banned phrases (`evals/traps.json`).
 - **Target about 75–85% coverage** of the keywords the candidate truly has. Jobscan, SkillSyncer, Resume Worded and Teal all put the sweet spot around 80%. Don't push to 100% with padding.
 - Fix in this order: required MISSING → required skills-only → preferred MISSING → headings, dates and font.
-- Record the before/after in `changes.md`. Optionally cross-check with Jobscan or Resume Worded.
+- Record the before/after score in `changes.md`. Optionally cross-check with Jobscan or Resume Worded.
 
 Sources: Jobscan (ATS guides, match-rate target, recruiter survey), Greenhouse Talent Matching FAQ, Workday HiredScore docs, Ashby AI-assisted review docs, SmartRecruiters, Eightfold engineering blog, Tech Interview Handbook, Enhancv recruiter interviews (2025), HBS "Hidden Workers" (2021).
 
@@ -446,12 +453,12 @@ Work in `jobs/<company>-<role-slug>/`. Every run produces the same files.
 |---|---|---|
 | 1 | Save the post in full: company, title, level, location, required vs preferred, knockout questions if visible | `job-post.md` (or .html) |
 | 2 | Read the pack: `profile.md`, the relevant experience/project files (Owner answers win), `resume/master.tex`. Mark any claim with no source as unverified | notes |
-| 3 | Extract keywords per 8.3 (have / don't have / ask) | keyword table in `changes.md` |
+| 3 | Extract keywords per 8.3 (have / don't have / ask) | `keywords.json` |
 | 4 | Ask the candidate about every "ask" keyword and unverified claim that matters for this post, one question at a time. Save answers in the matching file's "Owner answers" | pack updated |
 | 5 | Map each keyword to evidence in the JD's words (8.2); choose order and headings (12, 8.5) | fit matrix |
 | 6 | Copy `resume/master.tex` into the job folder and edit it: skills, bullets, summary last | `.tex` |
 | 7 | Build (`tectonic file.tex`), confirm 1 page. If it overflows, cut words; don't shrink the font | `.pdf` |
-| 8 | Check repetition, spelling and consistency (section 10), then keyword coverage (8.6) | |
+| 8 | Check repetition, spelling and consistency (section 10), then run the ATS score (8.6) until it passes at 75–85% | score in `changes.md` |
 | 9 | QA pass (step 14 of section 7), the **13.6 content checklist**, and a recruiter verdict | |
 | 10 | Write the change log: each change with its reason, real gaps, `[ADD METRIC]` items, unverified claims used or left out | `changes.md` |
 
