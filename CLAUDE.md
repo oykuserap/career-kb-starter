@@ -50,7 +50,7 @@ If `profile.md` still has `[FILL]` placeholders, the pack hasn't been set up. Ru
 ```
 
 ## Common requests
-- **"Find jobs for me" / "search <companies>"**: follow `job-search-guide.md` and `preferences.md`. Check each posting's real page, level, location and sponsorship before listing it. Give a match score (0–100), why it fits, and gaps.
+- **"Find jobs for me" / "search <companies>"**: follow `job-search-guide.md` and `preferences.md`. Check each posting's real page, level, location and sponsorship before listing it. Check legitimacy and give the match score (0–100, five dimensions) per `job-search-guide.md`, plus why it fits and gaps.
 - **"Tailor my resume for <job link>"** or **"ATS check"**: use the `ats-resume` skill (`.claude/skills/ats-resume/SKILL.md`), which follows rulebook sections 7 and 9 and adds pass/fail checks. Save to `jobs/<company-role>/` as `Firstname_Lastname_Resume_<Company>_<Role>.tex/.pdf` plus `changes.md` (what changed, why, gaps). Then add a row to the Applied Jobs sheet (rules in `jobs/sheets.md`) and give the owner the link.
 - **"Set up / change the daily job search"**: follow setup step 6.
 - **"Write a cover letter"**: rulebook section 6, only real achievements, 1 page.
